@@ -75,7 +75,7 @@ export const useDashboardItemConfig = (
               reportId: input.reportId,
               reportName: input.reportName,
               sourceNamespace: input.sourceNamespace,
-              useDashboardFilters: input.useDashboardFilters,
+              useDashboardFilters: input.useDashboardFilters ?? true,
               fallbackPeriod: input.fallbackPeriod,
               fallbackOrgUnit: input.fallbackOrgUnit,
               supportedMode: 'AGGREGATE' as const,

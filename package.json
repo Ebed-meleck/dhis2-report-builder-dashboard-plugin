@@ -1,6 +1,6 @@
 {
   "name": "report-builder-dashboard-plugin",
-  "version": "0.1.7",
+  "version": "0.1.2",
   "description": "DHIS2 Dashboard plugin for rendering reports created with the Report Builder app",
   "license": "BSD-3-Clause",
   "private": true,
@@ -13,11 +13,17 @@
     "check": "pnpm typecheck && pnpm lint && pnpm build"
   },
   "dependencies": {
+    "@dhis2/app-adapter": "^12.11.3",
     "@dhis2/app-runtime": "^3.4.4",
+    "@dhis2/d2-i18n": "^1.2.0",
+    "@dhis2/pwa": "12.11.1",
     "@dhis2/ui": "^8.4.5",
     "events": "^3.3.0",
+    "post-robot": "^10.0.46",
+    "prop-types": "^15.8.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "styled-jsx": "^4.0.1",
     "typeface-roboto": "^1.1.13"
   },
   "devDependencies": {

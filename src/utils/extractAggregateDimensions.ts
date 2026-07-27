@@ -1,5 +1,9 @@
 import type { AggregateDimension } from '../types/reportBuilder'
-import { AGGREGATE_DATA_TYPE, CURRENT_ORG_UNIT_REF } from './reportTypes'
+import {
+  AGGREGATE_DATA_TYPE,
+  CURRENT_ORG_UNIT_REF,
+  getReportElementsByDataType,
+} from './reportTypes'
 import { parseReportHtml } from './parseReportHtml'
 
 const isYes = (value: string | null): boolean =>
@@ -9,9 +13,7 @@ export const extractAggregateDimensions = (
   html: string,
 ): AggregateDimension[] => {
   const doc = parseReportHtml(html)
-  const elements = Array.from(
-    doc.querySelectorAll<HTMLElement>(`[data-type="${AGGREGATE_DATA_TYPE}"]`),
-  )
+  const elements = getReportElementsByDataType(doc, AGGREGATE_DATA_TYPE)
 
   return elements.reduce<AggregateDimension[]>((dimensions, element) => {
     const htmlId = element.getAttribute('id')?.trim()

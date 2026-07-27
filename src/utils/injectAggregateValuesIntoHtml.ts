@@ -12,6 +12,7 @@ import {
 } from './formatAnalyticsValues'
 import { injectOtherElementsIntoDocument } from './injectOtherElementsIntoHtml'
 import { parseReportHtml } from './parseReportHtml'
+import { AGGREGATE_DATA_TYPE, getReportElementsByDataType } from './reportTypes'
 import { sanitizeReportHtml } from './sanitizeReportHtml'
 
 const resetElement = (element: HTMLElement): void => {
@@ -25,9 +26,9 @@ const findElementsByHtmlId = (
   document: Document,
   htmlId: string,
 ): HTMLElement[] =>
-  Array.from(
-    document.querySelectorAll<HTMLElement>('[data-type="AGGREGATE"]'),
-  ).filter((element) => element.getAttribute('id') === htmlId)
+  getReportElementsByDataType(document, AGGREGATE_DATA_TYPE).filter(
+    (element) => element.getAttribute('id') === htmlId,
+  )
 
 export const injectAggregateValuesIntoHtml = (params: {
   html: string

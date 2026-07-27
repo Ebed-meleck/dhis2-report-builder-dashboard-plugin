@@ -6,6 +6,7 @@ import {
   ORGANISATION_UNIT_NAME_DATA_IS,
   OTHER_ELEMENT_DATA_TYPE,
   SELECTED_DATE_DATA_IS,
+  getReportElementsByDataType,
 } from './reportTypes'
 
 export const injectOtherElementsIntoDocument = (params: {
@@ -20,9 +21,8 @@ export const injectOtherElementsIntoDocument = (params: {
     params.config.fallbackOrgUnit ??
     ''
 
-  params.document
-    .querySelectorAll<HTMLElement>(`[data-type="${OTHER_ELEMENT_DATA_TYPE}"]`)
-    .forEach((element) => {
+  getReportElementsByDataType(params.document, OTHER_ELEMENT_DATA_TYPE).forEach(
+    (element) => {
       const dataIs = element.getAttribute('data-is')
 
       if (dataIs === SELECTED_DATE_DATA_IS) {
@@ -32,5 +32,6 @@ export const injectOtherElementsIntoDocument = (params: {
       if (dataIs === ORGANISATION_UNIT_NAME_DATA_IS) {
         element.textContent = selectedOrgUnitName
       }
-    })
+    },
+  )
 }

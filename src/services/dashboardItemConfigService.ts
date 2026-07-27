@@ -51,7 +51,7 @@ export const saveDashboardItemConfig = async (
     reportId: input.reportId,
     reportName: input.reportName,
     sourceNamespace: input.sourceNamespace ?? REPORT_BUILDER_NAMESPACE,
-    useDashboardFilters: input.useDashboardFilters,
+    useDashboardFilters: input.useDashboardFilters ?? true,
     fallbackPeriod: input.fallbackPeriod,
     fallbackOrgUnit: input.fallbackOrgUnit,
     supportedMode: 'AGGREGATE',

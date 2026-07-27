@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button, ButtonStrip } from '@dhis2/ui'
 import { useDataEngine } from '@dhis2/app-runtime'
 import type { DashboardPluginProps } from '../types/dashboardPlugin'
 import type { D2DataEngine } from '../types/datastore'
@@ -10,10 +9,10 @@ import {
 import { useDashboardItemConfig } from '../hooks/useDashboardItemConfig'
 import { useReportContent } from '../hooks/useReportContent'
 import { useReports } from '../hooks/useReports'
-import { ConfigurationPanel } from './ConfigurationPanel'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
 import { LoadingState } from './LoadingState'
+import { ReportSelectionPanel } from './ReportSelectionPanel'
 import { ReportRenderer } from './ReportRenderer'
 import { UnauthorizedState } from './UnauthorizedState'
 import { getReportBuilderAppUrl } from '../utils/dhis2Runtime'
@@ -33,7 +32,6 @@ export const ReportBuilderDashboardItem = ({
   useMockData = false,
 }: ReportBuilderDashboardItemProps) => {
   const engine = useDataEngine() as D2DataEngine
-  const [configurationOpen, setConfigurationOpen] = useState(false)
   const canConfigure = isEditableDashboardMode(dashboardMode)
   const {
     config,
@@ -46,11 +44,12 @@ export const ReportBuilderDashboardItem = ({
   const {
     reports,
     sourceNamespace,
-    diagnostics: reportDiagnostics,
     loading: loadingReports,
     error: reportsError,
-    reload: reloadReports,
   } = useReports(engine, useMockData)
+  const [selectingReportId, setSelectingReportId] = useState<string | null>(
+    null,
+  )
   const {
     reportContent,
     loading: loadingReportContent,
@@ -70,20 +69,52 @@ export const ReportBuilderDashboardItem = ({
     }
 
     setDashboardItemDetails({
-      itemTitle: config?.reportName ?? 'Report Builder',
+      itemTitle: '',
       appUrl: openInReportBuilderUrl,
       onRemove: async () => {
         await removeConfig()
       },
     })
   }, [
-    config?.reportName,
     openInReportBuilderUrl,
     removeConfig,
     setDashboardItemDetails,
   ])
 
   const loadError = configError ?? reportsError ?? reportContentError
+  const selectedReportId = config?.reportId
+  const isSavingReport = saving || Boolean(selectingReportId)
+
+  const handleSelectReport = async (reportId: string): Promise<void> => {
+    const report = reports.find((item) => item.id === reportId)
+
+    if (!report) {
+      return
+    }
+
+    setSelectingReportId(reportId)
+
+    try {
+      await saveConfig({
+        reportId,
+        reportName: report.name,
+        sourceNamespace: report.sourceNamespace ?? sourceNamespace,
+      })
+    } finally {
+      setSelectingReportId(null)
+    }
+  }
+
+  const selector = canConfigure ? (
+    <ReportSelectionPanel
+      reports={reports}
+      selectedReportId={selectingReportId ?? selectedReportId}
+      saving={isSavingReport}
+      onSelectReport={(reportId) => {
+        void handleSelectReport(reportId)
+      }}
+    />
+  ) : null
 
   if (isUnauthorizedError(loadError)) {
     return <UnauthorizedState />
@@ -93,73 +124,43 @@ export const ReportBuilderDashboardItem = ({
     return <LoadingState />
   }
 
-  if (configurationOpen || (!config && canConfigure)) {
-    return (
-      <ConfigurationPanel
-        reports={reports}
-        sourceNamespace={sourceNamespace}
-        diagnostics={reportDiagnostics}
-        openInReportBuilderUrl={openInReportBuilderUrl}
-        config={config}
-        saving={saving}
-        onRefreshReports={reloadReports}
-        onCancel={() => setConfigurationOpen(false)}
-        onSave={async (input) => {
-          await saveConfig(input)
-          setConfigurationOpen(false)
-        }}
-      />
-    )
-  }
-
-  if (!config) {
-    return (
-      <EmptyState
-        canConfigure={canConfigure}
-        onConfigure={() => setConfigurationOpen(true)}
-      />
-    )
+  if (!selectedReportId) {
+    return <div className="rbdp-root">{selector ?? <EmptyState />}</div>
   }
 
   if (loadingReportContent) {
-    return <LoadingState message="Loading selected report..." />
+    return (
+      <div className="rbdp-root">
+        {selector}
+        <LoadingState message="Loading selected report..." />
+      </div>
+    )
   }
 
   if (isNotFoundError(reportContentError) || !reportContent) {
     return (
-      <ErrorState
-        title="Report unavailable"
-        message="The selected report no longer exists or cannot be loaded. Please configure this dashboard item again."
-      />
+      <div className="rbdp-root">
+        {selector}
+        <ErrorState
+          title="Report unavailable"
+          message="The selected report no longer exists or cannot be loaded. Select another report."
+        />
+      </div>
     )
   }
 
   if (loadError) {
-    return <ErrorState error={loadError} />
+    return (
+      <div className="rbdp-root">
+        {selector}
+        <ErrorState error={loadError} />
+      </div>
+    )
   }
 
   return (
     <div className="rbdp-root">
-      {canConfigure && (
-        <div className="rbdp-toolbar">
-          <ButtonStrip end>
-            {openInReportBuilderUrl && (
-              <Button
-                small
-                onClick={() => {
-                  window.open(openInReportBuilderUrl, '_blank', 'noopener')
-                }}
-              >
-                Open in Report Builder
-              </Button>
-            )}
-            <Button small onClick={() => setConfigurationOpen(true)}>
-              Configure
-            </Button>
-          </ButtonStrip>
-        </div>
-      )}
-
+      {selector}
       <ReportRenderer
         engine={engine}
         reportContent={reportContent}

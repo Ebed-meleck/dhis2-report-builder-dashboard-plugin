@@ -42,7 +42,7 @@ export interface DashboardItemConfigInput {
   reportId: string
   reportName?: string
   sourceNamespace?: string
-  useDashboardFilters: boolean
+  useDashboardFilters?: boolean
   fallbackPeriod?: string
   fallbackOrgUnit?: string
 }

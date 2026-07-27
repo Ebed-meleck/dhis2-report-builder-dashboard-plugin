@@ -19,6 +19,24 @@ export const ORGANISATION_UNIT_NAME_DATA_IS = 'ORGANISATION_UNIT_NAME'
 export const CURRENT_ORG_UNIT_REF = 'CURRENT'
 export const PARENT_ORG_UNIT_REF_PREFIX = 'PARENT_'
 
+export const normalizeReportDataType = (value: string | null): string =>
+  value?.trim().toUpperCase() ?? ''
+
+export const getReportElementsByDataType = (
+  document: Document,
+  dataType: string,
+): HTMLElement[] => {
+  const normalizedDataType = normalizeReportDataType(dataType)
+
+  return Array.from(
+    document.querySelectorAll<HTMLElement>('[data-type]'),
+  ).filter(
+    (element) =>
+      normalizeReportDataType(element.getAttribute('data-type')) ===
+      normalizedDataType,
+  )
+}
+
 export const inferReportTypeFromHtml = (html: string): ReportType => {
   if (!html.trim()) {
     return 'UNKNOWN'
@@ -27,11 +45,11 @@ export const inferReportTypeFromHtml = (html: string): ReportType => {
   const parser = new DOMParser()
   const doc = parser.parseFromString(html, 'text/html')
 
-  if (doc.querySelector(`[data-type="${AGGREGATE_DATA_TYPE}"]`)) {
+  if (getReportElementsByDataType(doc, AGGREGATE_DATA_TYPE).length > 0) {
     return 'AGGREGATE'
   }
 
-  if (doc.querySelector(`[data-type="${TRACKER_DATA_TYPE}"]`)) {
+  if (getReportElementsByDataType(doc, TRACKER_DATA_TYPE).length > 0) {
     return 'TRACKER'
   }
 

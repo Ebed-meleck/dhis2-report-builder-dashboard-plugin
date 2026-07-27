@@ -7,6 +7,7 @@ import type { ReportContent } from '../types/reportBuilder'
 import { inferReportTypeFromHtml } from '../utils/reportTypes'
 import { AggregateReportRenderer } from './AggregateReportRenderer'
 import { ErrorState } from './ErrorState'
+import { StaticReportRenderer } from './StaticReportRenderer'
 
 interface ReportRendererProps {
   engine: D2DataEngine
@@ -35,12 +36,7 @@ export const ReportRenderer = ({
   }
 
   if (reportType === 'UNKNOWN') {
-    return (
-      <ErrorState
-        title="Unsupported report structure"
-        message="The selected report does not contain aggregate placeholders that this plugin can render."
-      />
-    )
+    return <StaticReportRenderer reportContent={reportContent} />
   }
 
   return (

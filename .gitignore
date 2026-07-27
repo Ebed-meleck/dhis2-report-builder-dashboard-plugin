@@ -1,5 +1,6 @@
 # ── Dépendances ──────────────────────────────────────────────────────────────
 node_modules/
+.pnpm-store/
 
 # ── DHIS2 App Platform (généré automatiquement par d2-app-scripts) ───────────
 .d2/
